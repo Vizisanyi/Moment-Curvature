@@ -136,45 +136,22 @@ def plot_mesh(bars):
 
 # ----------------------- THE AXIAL FORCE ------------------------
 
-def draw_axial_force(picture, bars, first, last, colour):
-    """Draw N in one of the two pictures, for the strains from first to last."""
-    strains = make_strains(first, last)
-    axial_forces = [forces.axial_force(strain, bars, input_data.VALUES)
-                    for strain in strains]
-    per_mille = [strain * 1000 for strain in strains]
-    picture.plot(per_mille, axial_forces, color=colour, linewidth=2)
-    picture.axhline(0, color=GREY, linewidth=0.8)
-    picture.set_xlabel("Strain (‰)")
-    picture.grid(alpha=0.3)
-
-
 def plot_axial_force(bars, strain_found):
-    """Draw the N that the section can carry: tension left, compression right.
-    The side of your N is blue and has a point. The other side is grey."""
+    """Draw N for many strains, and a point for your applied N."""
     values = input_data.VALUES
-    steel_limit = materials.steel_strain_limit(values)     # depends on STEEL_CLASS
-    window, (left, right) = plt.subplots(1, 2, num="Axial force", figsize=(10, 5),
-                                         sharey=True)
+    # From the steel limit in tension (it depends on STEEL_CLASS) to compression
+    strains = make_strains(-materials.steel_strain_limit(values),
+                           materials.concrete_strain_c3())
+    axial_forces = [forces.axial_force(strain, bars, values) for strain in strains]
+    per_mille = [strain * 1000 for strain in strains]
 
-    if input_data.APPLIED_N < 0:
-        your_side = left
-        left_colour = BLUE
-        right_colour = "darkgrey"
-    else:
-        your_side = right
-        left_colour = "darkgrey"
-        right_colour = BLUE
-
-    draw_axial_force(left, bars, -steel_limit, 0, left_colour)
-    draw_axial_force(right, bars, 0, materials.concrete_strain_c3(), right_colour)
-    your_side.plot(strain_found * 1000, input_data.APPLIED_N, "o", color="black",
-                   markersize=8, label=f"your N = {input_data.APPLIED_N} kN")
-    your_side.legend(loc="upper left")
-
-    left.set_title(f"Tension, up to the steel limit ({-steel_limit * 1000:.1f} ‰)")
-    right.set_title("Compression")
-    left.set_ylabel("N (kN), compression is positive")
-    window.suptitle(f"The N this section can carry, without bending ({values})")
+    plt.figure("Axial force", figsize=(8, 5))
+    plt.plot(per_mille, axial_forces, color=BLUE, linewidth=2,
+             label=f"N of the section ({values})")
+    plt.plot(strain_found * 1000, input_data.APPLIED_N, "o", color="black", markersize=8,
+             label=f"your N = {input_data.APPLIED_N} kN")
+    finish_diagram("Axial force N, without bending")
+    plt.ylabel("N (kN), compression is positive")
     plt.tight_layout()
 
 
