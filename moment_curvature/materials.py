@@ -106,17 +106,17 @@ def steel_stress(strain, values):
     """Stress in a steel bar for a given strain."""
     fy = steel_strength(values)
     yield_strain = steel_yield_strain(values)
-    size = abs(strain)                     # the strain without its sign
+    current_strain = abs(strain)           # strain of the bar, without its minus sign
 
-    if size <= yield_strain:
-        stress = input_data.ES * size      # elastic part
+    if current_strain <= yield_strain:
+        stress = input_data.ES * current_strain      # elastic part
     elif input_data.STEEL_BRANCH == "horizontal":
-        stress = fy                        # flat part, no strain limit
-    elif size <= steel_strain_limit(values) + TINY:
-        progress = (size - yield_strain) / (steel_strain_uk() - yield_strain)
+        stress = fy                                  # flat part, no strain limit
+    elif current_strain <= steel_strain_limit(values) + TINY:
+        progress = (current_strain - yield_strain) / (steel_strain_uk() - yield_strain)
         stress = fy + (steel_k() - 1) * fy * progress
     else:
-        stress = 0.0                       # over the strain limit
+        stress = 0.0                                 # over the strain limit
 
     if strain < 0:
         return -stress                     # tension
