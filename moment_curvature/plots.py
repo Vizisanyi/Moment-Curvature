@@ -4,7 +4,6 @@
 # Nothing is saved, unless you press the save button in the window.
 # =====================================================================
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 
 import forces
 import input_data
@@ -13,12 +12,6 @@ import materials
 BLUE = "#2a78d6"
 GREY = "#52514e"
 CONCRETE = "#e4e2dc"
-
-# Colours of the stress map: pale = no stress, dark = close to the strength
-COMPRESSION_COLOURS = LinearSegmentedColormap.from_list(
-    "compression", ["#efefef", "#2a78d6", "#0e3d7e"])
-TENSION_AND_COMPRESSION_COLOURS = LinearSegmentedColormap.from_list(
-    "tension and compression", ["#8c1c1d", "#dc3c3d", "#efefef", "#2a78d6", "#0e3d7e"])
 
 
 def make_strains(first, last):
@@ -158,71 +151,6 @@ def plot_axial_force(bars, strain_found):
     finish_diagram("Axial force N, without bending")
     plt.ylabel("N (kN), compression is positive")
     plt.tight_layout()
-
-
-# ------------------------ THE STRESS MAP ------------------------
-
-def draw_element_stresses(picture, element_stresses, values):
-    """Colour every concrete element by its stress."""
-    width = input_data.WIDTH
-    height = input_data.HEIGHT
-    number_x = input_data.ELEMENTS_X
-    number_y = input_data.ELEMENTS_Y
-
-    # The lines between the elements
-    lines_x = [-width / 2 + i * width / number_x for i in range(number_x + 1)]
-    lines_y = [-height / 2 + j * height / number_y for j in range(number_y + 1)]
-
-    # The mesh is one long list, column after column (see make_mesh).
-    # The drawing needs a table: one line for each row, from bottom to top.
-    table = []
-    for j in range(number_y):
-        row = []
-        for i in range(number_x):
-            row.append(element_stresses[i * number_y + j])
-        table.append(row)
-
-    colours = picture.pcolormesh(lines_x, lines_y, table, cmap=COMPRESSION_COLOURS,
-                                 vmin=0, vmax=materials.concrete_strength(values),
-                                 edgecolors="white", linewidth=0.2)
-    picture.add_patch(plt.Rectangle((-width / 2, -height / 2), width, height,
-                                    fill=False, edgecolor="black", linewidth=1.5))
-    plt.colorbar(colours, ax=picture, label="Concrete stress (MPa)")
-
-
-def draw_bar_stresses(picture, bars, bar_stresses, values):
-    """Colour every bar by its stress, and write the stress next to it."""
-    # The biggest stress the steel can have is the end of the colour scale
-    biggest = materials.steel_stress(materials.steel_strain_limit(values), values)
-    scale = plt.Normalize(-biggest, biggest)
-    text_space = 0.03 * input_data.HEIGHT
-
-    for i in range(len(bars)):
-        x, y, diameter = bars[i]
-        colour = TENSION_AND_COMPRESSION_COLOURS(scale(bar_stresses[i]))
-        picture.add_patch(plt.Circle((x, y), diameter / 2, facecolor=colour,
-                                     edgecolor="black", linewidth=1.2, zorder=3))
-        if y > 0:
-            text_y = y - diameter / 2 - text_space
-        else:
-            text_y = y + diameter / 2 + text_space
-        picture.text(x, text_y, f"{bar_stresses[i]:.1f}", ha="center", va="center",
-                     fontsize=9, zorder=4,
-                     bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
-
-    colours = plt.cm.ScalarMappable(scale, TENSION_AND_COMPRESSION_COLOURS)
-    plt.colorbar(colours, ax=picture, label="Steel stress (MPa), tension is negative")
-
-
-def plot_stress_map(bars, element_stresses, bar_stresses):
-    """Draw the section with every element and every bar coloured by its stress."""
-    values = input_data.VALUES
-    plt.figure("Stress map", figsize=(8, 6.5))
-    picture = plt.gca()
-    draw_element_stresses(picture, element_stresses, values)
-    draw_bar_stresses(picture, bars, bar_stresses, values)
-    finish_section(picture, f"Stress map for N = {input_data.APPLIED_N} kN\n"
-                   f"biggest concrete stress: {max(element_stresses):.2f} MPa")
 
 
 # ------------------------- THE WINDOWS --------------------------
