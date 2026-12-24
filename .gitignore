@@ -1,0 +1,4 @@
+# Files that Python and the program make by themselves.
+# They are not saved on GitHub.
+__pycache__/
+results/
