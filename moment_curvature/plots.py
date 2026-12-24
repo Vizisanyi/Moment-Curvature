@@ -1,15 +1,13 @@
 # =====================================================================
 # plots.py  -  DRAWS THE MATERIAL DIAGRAMS AND THE SECTION
-# The pictures are saved in the folder "results".
+# Every diagram gets its own window, where you can zoom and move around.
+# Nothing is saved, unless you press the save button in the window.
 # =====================================================================
-import os
-
 import matplotlib.pyplot as plt
 
 import input_data
 import materials
 
-FOLDER = "results"
 BLUE = "#2a78d6"
 GREY = "#52514e"
 CONCRETE = "#e4e2dc"
@@ -32,8 +30,8 @@ def draw_curve(rule, values, first, last, colour, line):
              label=values)
 
 
-def finish_picture(title, file_name):
-    """Add the titles and save the picture."""
+def finish_diagram(title):
+    """Add the titles, the axes and the grid."""
     plt.title(title)
     plt.xlabel("Strain (‰), compression is positive")
     plt.ylabel("Stress (MPa), compression is positive")
@@ -42,26 +40,23 @@ def finish_picture(title, file_name):
     plt.grid(alpha=0.3)
     plt.legend()
     plt.tight_layout()
-    os.makedirs(FOLDER, exist_ok=True)
-    plt.savefig(os.path.join(FOLDER, file_name), dpi=150)
-    plt.close()
 
 
 def plot_concrete():
     last = materials.concrete_strain_cu3()
-    plt.figure(figsize=(8, 5))
+    plt.figure("Concrete", figsize=(8, 5))
     draw_curve(materials.concrete_stress, "characteristic", -0.0005, last, GREY, "--")
     draw_curve(materials.concrete_stress, "design", -0.0005, last, BLUE, "-")
-    finish_picture(f"Concrete, fck = {input_data.FCK} MPa (Figure 3.4)", "concrete.png")
+    finish_diagram(f"Concrete, fck = {input_data.FCK} MPa (Figure 3.4)")
 
 
 def plot_steel():
-    plt.figure(figsize=(8, 5))
+    plt.figure("Steel", figsize=(8, 5))
     for values, colour, line in [("characteristic", GREY, "--"), ("design", BLUE, "-")]:
         last = materials.steel_strain_limit(values)
         draw_curve(materials.steel_stress, values, -last, last, colour, line)
-    finish_picture(f"Steel, fyk = {input_data.FYK} MPa, class {input_data.STEEL_CLASS}, "
-                   f"{input_data.STEEL_BRANCH} branch (Figure 3.8)", "steel.png")
+    finish_diagram(f"Steel, fyk = {input_data.FYK} MPa, class {input_data.STEEL_CLASS}, "
+                   f"{input_data.STEEL_BRANCH} branch (Figure 3.8)")
 
 
 # ------------------------- THE SECTION --------------------------
@@ -78,8 +73,8 @@ def draw_concrete_and_bars(bars):
     return picture
 
 
-def finish_section(picture, title, file_name):
-    """Set the limits, add the titles and save the picture."""
+def finish_section(picture, title):
+    """Set the limits and add the titles."""
     space = 0.12 * max(input_data.WIDTH, input_data.HEIGHT)
     picture.set_xlim(-input_data.WIDTH / 2 - space, input_data.WIDTH / 2 + space)
     picture.set_ylim(-input_data.HEIGHT / 2 - space, input_data.HEIGHT / 2 + space)
@@ -87,14 +82,12 @@ def finish_section(picture, title, file_name):
     picture.set_title(title)
     picture.set_xlabel("x (mm)")
     picture.set_ylabel("y (mm)")
-    os.makedirs(FOLDER, exist_ok=True)
-    plt.savefig(os.path.join(FOLDER, file_name), dpi=150, bbox_inches="tight")
-    plt.close()
+    plt.tight_layout()
 
 
 def plot_section(bars):
     """Draw the section with the stirrup and the bar numbers."""
-    plt.figure(figsize=(7, 8))
+    plt.figure("Section", figsize=(5, 5.5))
     picture = draw_concrete_and_bars(bars)
 
     # The stirrup, drawn as a line through its middle
@@ -121,12 +114,12 @@ def plot_section(bars):
                      bbox={"facecolor": CONCRETE, "edgecolor": "none", "pad": 1})
 
     finish_section(picture, f"Section {input_data.WIDTH} x {input_data.HEIGHT} mm, "
-                   f"{len(bars)} bars", "section.png")
+                   f"{len(bars)} bars")
 
 
 def plot_pieces(bars):
     """Draw the lines where the concrete is cut into small pieces."""
-    plt.figure(figsize=(7, 8))
+    plt.figure("Concrete pieces", figsize=(5, 5.5))
     picture = draw_concrete_and_bars(bars)
     width = input_data.WIDTH
     height = input_data.HEIGHT
@@ -137,4 +130,11 @@ def plot_pieces(bars):
         y = -height / 2 + j * height / input_data.PIECES_Y
         plt.plot([-width / 2, width / 2], [y, y], color=GREY, linewidth=0.4)
     finish_section(picture, f"Concrete cut into {input_data.PIECES_X} x "
-                   f"{input_data.PIECES_Y} pieces", "pieces.png")
+                   f"{input_data.PIECES_Y} pieces")
+
+
+# ------------------------- THE WINDOWS --------------------------
+
+def show_windows():
+    """Open all the windows. The program waits here until you close them."""
+    plt.show()
