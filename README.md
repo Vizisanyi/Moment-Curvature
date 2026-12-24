@@ -10,6 +10,8 @@ Part 2, the section builder: you give the width, height, cover and bars. The pro
 
 Part 3, the axial force: you give N, and the program finds the strain, the stresses and the biggest N the section can carry. You can also write Mx and My, but they are not used yet.
 
+Part 4, the stress map: a window shows the section with every concrete element and every bar coloured by its stress, for your N.
+
 The bending and the moment-curvature diagram are not included yet.
 
 ## How to run it
@@ -29,9 +31,10 @@ The diagrams open in windows, where you can zoom and move around. The program en
 | `moment_curvature/main.py` | The file you run |
 | `moment_curvature/materials.py` | The concrete and steel rules |
 | `moment_curvature/section.py` | Places the bars and makes the concrete mesh |
-| `moment_curvature/forces.py` | Calculates the axial force N and finds its strain |
+| `moment_curvature/forces.py` | Calculates the axial force N and finds its strain and the stresses |
 | `moment_curvature/plots.py` | Draws the diagrams |
 | `moment_curvature/check_by_hand.py` | Compares the program with hand calculations |
 | `docs/Explanation_part_1_materials.pdf` | Explains the materials in simple words |
 | `docs/Explanation_part_2_section.pdf` | Explains the section builder in simple words |
 | `docs/Explanation_part_3_axial_force.pdf` | Explains the axial force in simple words |
+| `docs/Explanation_part_4_stress_map.pdf` | Explains the stress map in simple words |
