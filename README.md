@@ -17,7 +17,7 @@ The axial force, the bending and the moment-curvature diagram are not included y
 3. Install the drawing library (only once): `pip install matplotlib`
 4. Start the program: `python main.py`
 
-The pictures are saved in a new folder called `results`.
+The diagrams open in windows, where you can zoom and move around. The program ends when you close them. It does not save any picture files.
 
 ## The files
 
