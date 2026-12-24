@@ -1,10 +1,11 @@
 # =====================================================================
-# plots.py  -  DRAWS THE MATERIAL DIAGRAMS AND THE SECTION
+# plots.py  -  DRAWS THE MATERIALS, THE SECTION AND THE FORCE N
 # Every diagram gets its own window, where you can zoom and move around.
 # Nothing is saved, unless you press the save button in the window.
 # =====================================================================
 import matplotlib.pyplot as plt
 
+import forces
 import input_data
 import materials
 
@@ -131,6 +132,25 @@ def plot_mesh(bars):
         plt.plot([-width / 2, width / 2], [y, y], color=GREY, linewidth=0.4)
     finish_section(picture, f"Mesh of {input_data.ELEMENTS_X} x "
                    f"{input_data.ELEMENTS_Y} elements")
+
+
+# ----------------------- THE AXIAL FORCE ------------------------
+
+def plot_axial_force(bars, strain_found):
+    """Draw N for many strains, and a point for your applied N."""
+    values = input_data.VALUES
+    strains = make_strains(-0.005, materials.concrete_strain_c3())
+    axial_forces = [forces.axial_force(strain, bars, values) for strain in strains]
+    per_mille = [strain * 1000 for strain in strains]
+
+    plt.figure("Axial force", figsize=(8, 5))
+    plt.plot(per_mille, axial_forces, color=BLUE, linewidth=2,
+             label=f"N of the section ({values})")
+    plt.plot(strain_found * 1000, input_data.APPLIED_N, "o", color="black", markersize=8,
+             label=f"your N = {input_data.APPLIED_N} kN")
+    finish_diagram("Axial force N, without bending")
+    plt.ylabel("N (kN), compression is positive")
+    plt.tight_layout()
 
 
 # ------------------------- THE WINDOWS --------------------------

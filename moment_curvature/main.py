@@ -1,6 +1,7 @@
 # =====================================================================
 # main.py  -  RUN THIS FILE
 # =====================================================================
+import forces
 import input_data
 import materials
 import plots
@@ -60,11 +61,34 @@ if len(warnings) == 0:
 for warning in warnings:
     print("WARNING: " + warning)
 
+# ----- Find the strain for the applied axial force -----
+forces.check_input(bars, values)
+strain = forces.find_strain(input_data.APPLIED_N, bars, values)
+concrete = materials.concrete_stress(strain, values)
+steel = materials.steel_stress(strain, values)
+concrete_force = concrete * (concrete_area - steel_area) / 1000
+steel_force = steel * steel_area / 1000
+
+print()
+print("AXIAL FORCE N (no bending yet)")
+print(f"  applied N                {input_data.APPLIED_N:8.1f} kN")
+print(f"  strain found             {strain:8.6f}")
+print(f"  concrete stress          {concrete:8.2f} MPa")
+print(f"  steel stress             {steel:8.2f} MPa")
+print(f"  force in the concrete    {concrete_force:8.1f} kN")
+print(f"  force in the steel       {steel_force:8.1f} kN")
+print(f"  both together            {concrete_force + steel_force:8.1f} kN")
+print(f"  biggest compression      {forces.biggest_compression(bars, values):8.1f} kN")
+print(f"  biggest tension          {forces.biggest_tension(bars, values):8.1f} kN")
+for warning in forces.find_warnings(bars):
+    print("WARNING: " + warning)
+
 # ----- Draw the diagrams -----
 plots.plot_concrete()
 plots.plot_steel()
 plots.plot_section(bars)
 plots.plot_mesh(bars)
+plots.plot_axial_force(bars, strain)
 print()
-print("Done. The diagrams are open in 4 windows. Close them to end the program.")
+print("Done. The diagrams are open in 5 windows. Close them to end the program.")
 plots.show_windows()

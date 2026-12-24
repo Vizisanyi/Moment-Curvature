@@ -64,3 +64,10 @@ CUSTOM_BARS = [
 # ---------- 7. Mesh (the concrete is divided into small elements) ----------
 ELEMENTS_X = 30        # number of elements along the width
 ELEMENTS_Y = 50        # number of elements along the height
+
+# ---------- 8. Applied forces (the loads on your section) ----------
+# N is in kN:  plus = compression,  minus = tension
+# Mx and My are in kNm. The program does NOT use them yet, only N.
+APPLIED_N = 600
+APPLIED_MX = 0
+APPLIED_MY = 0
