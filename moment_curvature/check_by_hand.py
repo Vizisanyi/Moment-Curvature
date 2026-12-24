@@ -142,3 +142,31 @@ compare("Strain for N =  600   (600/3031.00*1000)", 197.95,
 compare("Strain for N = -300   (-300/502.65*1000)", -596.83,
         forces.find_strain(-300, bars, values) * 1e6, 0.01)
 compare("Strain for N =    0", 0, forces.find_strain(0, bars, values) * 1e6, 0.01)
+
+# ------------------------- THE STRESS MAP --------------------------
+# N = 600 kN gives the strain 0.00019795 (see above)
+mesh = section.make_mesh()
+strain = forces.find_strain(600, bars, values)
+in_elements = forces.element_stresses(strain, mesh, values)
+in_bars = forces.bar_stresses(strain, bars, values)
+compare("Map: number of element stresses (30*50)", 1500, len(in_elements), 0)
+compare("Map: number of bar stresses", 8, len(in_bars), 0)
+compare("Map: concrete, N = 600 (30*0.19795/1.75)", 3.39, in_elements[0], 0.01)
+compare("Map: bars, N = 600     (200000*0.00019795)", 39.59, in_bars[0], 0.01)
+
+# Add stress * area over the whole map. The result must be N again.
+total = 0
+for i in range(len(mesh)):
+    x, y, area = mesh[i]
+    total = total + in_elements[i] * area
+for i in range(len(bars)):
+    x, y, diameter = bars[i]
+    # Where there is a bar there is no concrete, so we take that stress out
+    total = total + (in_bars[i] - in_elements[0]) * section.bar_area(diameter)
+compare("Map: all the forces together, kN", 600, total / 1000, 0.01)
+
+strain = forces.find_strain(-300, bars, values)
+compare("Map: concrete, N = -300 (cracked)", 0,
+        forces.element_stresses(strain, mesh, values)[0], 0.01)
+compare("Map: bars, N = -300    (-300000/2513.27)", -119.37,
+        forces.bar_stresses(strain, bars, values)[0], 0.01)

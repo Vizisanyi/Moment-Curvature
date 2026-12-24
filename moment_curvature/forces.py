@@ -6,6 +6,7 @@
 #
 # axial_force:  you give a strain, it gives back N
 # find_strain:  you give N, it gives back the strain
+# element_stresses, bar_stresses:  the stress in every element and every bar
 #
 # N is in kN. Compression is positive, tension is negative.
 # =====================================================================
@@ -49,6 +50,24 @@ def find_strain(applied_n, bars, values):
         else:
             high = guess                   # N is too big: look lower
     return high
+
+
+def element_stresses(strain, mesh, values):
+    """The concrete stress in every element, in the same order as the mesh."""
+    stresses = []
+    for x, y, area in mesh:
+        # Without bending, the strain is the same in every element.
+        # With bending, it will depend on x and y.
+        stresses.append(materials.concrete_stress(strain, values))
+    return stresses
+
+
+def bar_stresses(strain, bars, values):
+    """The steel stress in every bar, in the same order as the bars."""
+    stresses = []
+    for x, y, diameter in bars:
+        stresses.append(materials.steel_stress(strain, values))
+    return stresses
 
 
 def check_input(bars, values):
