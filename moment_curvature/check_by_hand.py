@@ -1,8 +1,9 @@
 # =====================================================================
 # check_by_hand.py  -  COMPARES THE PROGRAM WITH HAND CALCULATIONS
-# Run it after you change materials.py or section.py, to see if it still works.
+# Run it after you change materials.py, section.py or forces.py, to see if it still works.
 # It sets its own numbers, so your input_data.py does not matter here.
 # =====================================================================
+import forces
 import input_data
 import materials
 import section
@@ -116,3 +117,28 @@ compare("Iy, 10^6 mm4          (500*300^3/12)", 1125, inertia_y / 1e6, 2.25)
 close_bars = [(-11, -202, 20), (11, -202, 20), (-11, 202, 20), (11, 202, 20)]
 compare("Warnings for a good section", 0, len(section.find_warnings(bars)), 0)
 compare("Warnings for 2 pairs too close", 2, len(section.find_warnings(close_bars)), 0)
+
+# ----------------------- THE AXIAL FORCE N ------------------------
+# The same section and bars as above, C30/37, B500, characteristic values.
+# Steel area 2513.27 mm2, concrete area 150000 - 2513.27 = 147486.73 mm2
+input_data.FCK = 30
+input_data.STEEL_BRANCH = "horizontal"
+values = "characteristic"
+
+compare("N for strain  0.001   (2528.3+502.7)", 3031.00,
+        forces.axial_force(0.001, bars, values), 0.01)
+compare("N for strain -0.001   (-200*2513.27)", -502.65,
+        forces.axial_force(-0.001, bars, values), 0.01)
+compare("Biggest compression   (4424.6+879.6)", 5304.25,
+        forces.biggest_compression(bars, values), 0.01)
+compare("Biggest tension       (-500*2513.27)", -1256.64,
+        forces.biggest_tension(bars, values), 0.01)
+
+# Now the other way: N is known and the program looks for the strain.
+# These strains are shown in millionths (0.001 is 1000 millionths).
+# At strain 0.001 the section carries 3031 kN, so for 600 kN we need less
+compare("Strain for N =  600   (600/3031.00*1000)", 197.95,
+        forces.find_strain(600, bars, values) * 1e6, 0.01)
+compare("Strain for N = -300   (-300/502.65*1000)", -596.83,
+        forces.find_strain(-300, bars, values) * 1e6, 0.01)
+compare("Strain for N =    0", 0, forces.find_strain(0, bars, values) * 1e6, 0.01)
