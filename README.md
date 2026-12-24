@@ -1,2 +1,29 @@
 # Moment-Curvature
 Python tool for nonlinear moment-curvature analysis of rectangular reinforced concrete sections under axial force and biaxial bending (Eurocode 2).
+
+
+## What works now
+
+Part 1, the materials: you give a strain and the program returns the stress in the concrete and in the steel. It also draws both stress-strain diagrams.
+
+The section, the axial force, the bending and the moment-curvature diagram are not included yet.
+
+## How to run it
+
+1. Install Python 3 from [python.org](https://www.python.org).
+2. Open a terminal in the folder `moment_curvature`.
+3. Install the drawing library (only once): `pip install matplotlib`
+4. Start the program: `python main.py`
+
+The pictures are saved in a new folder called `results`.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `moment_curvature/input_data.py` | The numbers you can change |
+| `moment_curvature/main.py` | The file you run |
+| `moment_curvature/materials.py` | The concrete and steel rules |
+| `moment_curvature/plots.py` | Draws the diagrams |
+| `moment_curvature/check_by_hand.py` | Compares the program with hand calculations |
+| `docs/Explanation_part_1_materials.pdf` | Explains everything in simple words |
