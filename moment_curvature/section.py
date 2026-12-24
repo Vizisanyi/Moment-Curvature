@@ -3,7 +3,7 @@
 #
 # It reads the sizes from input_data.py and makes two lists:
 #     bars    each bar is            (x, y, diameter)
-#     pieces  each concrete piece is (x, y, area)
+#     mesh    each element is        (x, y, area)
 #
 # Lengths are in mm.  The origin (0, 0) is the centre of the section,
 # x goes to the right and y goes up.
@@ -68,19 +68,19 @@ def make_side(number, diameter, place):
     return side
 
 
-# ---------------------- CUTTING THE CONCRETE ----------------------
+# ---------------------- MESHING THE CONCRETE ----------------------
 
-def make_pieces():
-    """Cut the concrete into small rectangles."""
-    dx = input_data.WIDTH / input_data.PIECES_X      # width of one piece
-    dy = input_data.HEIGHT / input_data.PIECES_Y     # height of one piece
-    pieces = []
-    for i in range(input_data.PIECES_X):
-        for j in range(input_data.PIECES_Y):
+def make_mesh():
+    """Divide the concrete into small rectangles, called elements."""
+    dx = input_data.WIDTH / input_data.ELEMENTS_X    # width of one element
+    dy = input_data.HEIGHT / input_data.ELEMENTS_Y   # height of one element
+    mesh = []
+    for i in range(input_data.ELEMENTS_X):
+        for j in range(input_data.ELEMENTS_Y):
             x = -input_data.WIDTH / 2 + (i + 0.5) * dx
             y = -input_data.HEIGHT / 2 + (j + 0.5) * dy
-            pieces.append((x, y, dx * dy))
-    return pieces
+            mesh.append((x, y, dx * dy))
+    return mesh
 
 
 # ----------------------------- AREAS ------------------------------
@@ -120,9 +120,9 @@ def check_input():
                    input_data.BARS_LEFT, input_data.BARS_RIGHT]:
         if number < 0 or number != int(number):
             raise ValueError("The number of bars must be 0, 1, 2, 3 ...")
-    for number in [input_data.PIECES_X, input_data.PIECES_Y]:
+    for number in [input_data.ELEMENTS_X, input_data.ELEMENTS_Y]:
         if number < 1 or number != int(number):
-            raise ValueError("PIECES_X and PIECES_Y must be 1, 2, 3 ...")
+            raise ValueError("ELEMENTS_X and ELEMENTS_Y must be 1, 2, 3 ...")
 
 
 def face_distance(bar):

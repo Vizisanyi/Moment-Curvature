@@ -61,6 +61,6 @@ CUSTOM_BARS = [
     (104, 204, 16),
 ]
 
-# ---------- 7. Cutting the concrete into small pieces ----------
-PIECES_X = 30          # number of pieces along the width
-PIECES_Y = 50          # number of pieces along the height
+# ---------- 7. Mesh (the concrete is divided into small elements) ----------
+ELEMENTS_X = 30        # number of elements along the width
+ELEMENTS_Y = 50        # number of elements along the height

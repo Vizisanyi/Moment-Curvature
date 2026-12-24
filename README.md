@@ -6,7 +6,7 @@ Python tool for nonlinear moment-curvature analysis of rectangular reinforced co
 
 Part 1, the materials: you give a strain and the program returns the stress in the concrete and in the steel. It also draws both stress-strain diagrams.
 
-Part 2, the section builder: you give the width, height, cover and bars. The program places the bars, cuts the concrete into small pieces, checks the section and draws it.
+Part 2, the section builder: you give the width, height, cover and bars. The program places the bars, divides the concrete into a mesh of small elements, checks the section and draws it.
 
 The axial force, the bending and the moment-curvature diagram are not included yet.
 
@@ -26,7 +26,7 @@ The diagrams open in windows, where you can zoom and move around. The program en
 | `moment_curvature/input_data.py` | The numbers you can change |
 | `moment_curvature/main.py` | The file you run |
 | `moment_curvature/materials.py` | The concrete and steel rules |
-| `moment_curvature/section.py` | Places the bars and cuts the concrete into pieces |
+| `moment_curvature/section.py` | Places the bars and makes the concrete mesh |
 | `moment_curvature/plots.py` | Draws the diagrams |
 | `moment_curvature/check_by_hand.py` | Compares the program with hand calculations |
 | `docs/Explanation_part_1_materials.pdf` | Explains the materials in simple words |
