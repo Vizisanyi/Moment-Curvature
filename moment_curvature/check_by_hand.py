@@ -1,10 +1,11 @@
 # =====================================================================
 # check_by_hand.py  -  COMPARES THE PROGRAM WITH HAND CALCULATIONS
-# Run it after you change materials.py, to see if it still works.
+# Run it after you change materials.py or section.py, to see if it still works.
 # It sets its own numbers, so your input_data.py does not matter here.
 # =====================================================================
 import input_data
 import materials
+import section
 
 input_data.FCK = 30
 input_data.GAMMA_C = 1.5
@@ -57,3 +58,61 @@ for fck, strain_c3, strain_cu3 in table:
             materials.concrete_strain_c3() * 1000, 0.0501)
     compare(f"fck = {fck}, strain cu3 (Table 3.1)", strain_cu3,
             materials.concrete_strain_cu3() * 1000, 0.0501)
+
+# ------------------------- THE SECTION --------------------------
+# 300 x 500 mm, cover 30, stirrup 8, bars of 20 mm:
+#     3 bottom, 3 top, 1 left, 1 right
+input_data.WIDTH = 300
+input_data.HEIGHT = 500
+input_data.COVER = 30
+input_data.STIRRUP_DIAMETER = 8
+input_data.AGGREGATE_SIZE = 16
+input_data.BAR_LAYOUT = "automatic"
+input_data.BARS_BOTTOM = 3
+input_data.BARS_TOP = 3
+input_data.BARS_LEFT = 1
+input_data.BARS_RIGHT = 1
+input_data.DIAMETER_BOTTOM = 20
+input_data.DIAMETER_TOP = 20
+input_data.DIAMETER_LEFT = 20
+input_data.DIAMETER_RIGHT = 20
+input_data.PIECES_X = 30
+input_data.PIECES_Y = 50
+
+bars = section.make_bars()
+section.check_bars(bars)
+compare("Number of bars        (3+3+1+1)", 8, len(bars), 0)
+compare("Bar 1, x              (-150+30+8+10)", -102, bars[0][0], 0.01)
+compare("Bar 1, y              (-250+30+8+10)", -202, bars[0][1], 0.01)
+compare("Bar 2, x              (middle)", 0, bars[1][0], 0.01)
+compare("Bar 6, y              (250-30-8-10)", 202, bars[5][1], 0.01)
+compare("Bar 7 (left), y       (half height)", 0, bars[6][1], 0.01)
+compare("Bar 8 (right), x      (150-30-8-10)", 102, bars[7][0], 0.01)
+compare("Free space, bars 1, 2 (102-20)", 82, section.clear_distance(bars[0], bars[1]), 0.01)
+compare("Steel area, mm2       (8*3.1416*20*20/4)", 2513.27, section.steel_area(bars), 0.01)
+
+# The pieces together must behave like the whole rectangle
+pieces = section.make_pieces()
+total = 0          # sum of the areas
+first_x = 0        # sum of area * x, must be 0 because x starts at the centre
+first_y = 0
+inertia_x = 0      # sum of area * y * y, must be close to b*h*h*h/12
+inertia_y = 0
+for x, y, area in pieces:
+    total = total + area
+    first_x = first_x + area * x
+    first_y = first_y + area * y
+    inertia_x = inertia_x + area * y * y
+    inertia_y = inertia_y + area * x * x
+compare("Number of pieces      (30*50)", 1500, len(pieces), 0)
+compare("Area of all pieces    (300*500)", 150000, total, 0.01)
+compare("Sum of area * x       (centre)", 0, first_x, 0.01)
+compare("Sum of area * y       (centre)", 0, first_y, 0.01)
+# Here we allow 0.2 % difference, because the pieces are small but not zero
+compare("Ix, 10^6 mm4          (300*500^3/12)", 3125, inertia_x / 1e6, 6.25)
+compare("Iy, 10^6 mm4          (500*300^3/12)", 1125, inertia_y / 1e6, 2.25)
+
+# Four bars in two pairs: 22 - 20 = 2 mm free in each pair, 21 mm are needed
+close_bars = [(-11, -202, 20), (11, -202, 20), (-11, 202, 20), (11, 202, 20)]
+compare("Warnings for a good section", 0, len(section.find_warnings(bars)), 0)
+compare("Warnings for 2 pairs too close", 2, len(section.find_warnings(close_bars)), 0)
