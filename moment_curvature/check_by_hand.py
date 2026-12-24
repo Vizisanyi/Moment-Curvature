@@ -76,8 +76,8 @@ input_data.DIAMETER_BOTTOM = 20
 input_data.DIAMETER_TOP = 20
 input_data.DIAMETER_LEFT = 20
 input_data.DIAMETER_RIGHT = 20
-input_data.PIECES_X = 30
-input_data.PIECES_Y = 50
+input_data.ELEMENTS_X = 30
+input_data.ELEMENTS_Y = 50
 
 bars = section.make_bars()
 section.check_bars(bars)
@@ -91,24 +91,24 @@ compare("Bar 8 (right), x      (150-30-8-10)", 102, bars[7][0], 0.01)
 compare("Free space, bars 1, 2 (102-20)", 82, section.clear_distance(bars[0], bars[1]), 0.01)
 compare("Steel area, mm2       (8*3.1416*20*20/4)", 2513.27, section.steel_area(bars), 0.01)
 
-# The pieces together must behave like the whole rectangle
-pieces = section.make_pieces()
+# The elements together must behave like the whole rectangle
+mesh = section.make_mesh()
 total = 0          # sum of the areas
 first_x = 0        # sum of area * x, must be 0 because x starts at the centre
 first_y = 0
 inertia_x = 0      # sum of area * y * y, must be close to b*h*h*h/12
 inertia_y = 0
-for x, y, area in pieces:
+for x, y, area in mesh:
     total = total + area
     first_x = first_x + area * x
     first_y = first_y + area * y
     inertia_x = inertia_x + area * y * y
     inertia_y = inertia_y + area * x * x
-compare("Number of pieces      (30*50)", 1500, len(pieces), 0)
-compare("Area of all pieces    (300*500)", 150000, total, 0.01)
+compare("Number of elements    (30*50)", 1500, len(mesh), 0)
+compare("Area of all elements  (300*500)", 150000, total, 0.01)
 compare("Sum of area * x       (centre)", 0, first_x, 0.01)
 compare("Sum of area * y       (centre)", 0, first_y, 0.01)
-# Here we allow 0.2 % difference, because the pieces are small but not zero
+# Here we allow 0.2 % difference, because the elements are small but not zero
 compare("Ix, 10^6 mm4          (300*500^3/12)", 3125, inertia_x / 1e6, 6.25)
 compare("Iy, 10^6 mm4          (500*300^3/12)", 1125, inertia_y / 1e6, 2.25)
 

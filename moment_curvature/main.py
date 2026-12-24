@@ -35,7 +35,7 @@ for strain in input_data.TEST_STRAINS:
 # ----- Build the section -----
 bars = section.make_bars()
 section.check_bars(bars)
-pieces = section.make_pieces()
+mesh = section.make_mesh()
 concrete_area = section.concrete_area()
 steel_area = section.steel_area(bars)
 
@@ -45,7 +45,7 @@ print(f"  width x height           {input_data.WIDTH} x {input_data.HEIGHT} mm")
 print(f"  concrete area            {concrete_area:8.0f} mm2")
 print(f"  steel area               {steel_area:8.0f} mm2")
 print(f"  steel / concrete         {steel_area / concrete_area * 100:8.2f} %")
-print(f"  concrete pieces          {len(pieces):8d}")
+print(f"  mesh elements            {len(mesh):8d}")
 
 print()
 print("   bar    x (mm)    y (mm)    diameter (mm)")
@@ -64,7 +64,7 @@ for warning in warnings:
 plots.plot_concrete()
 plots.plot_steel()
 plots.plot_section(bars)
-plots.plot_pieces(bars)
+plots.plot_mesh(bars)
 print()
 print("Done. The diagrams are open in 4 windows. Close them to end the program.")
 plots.show_windows()

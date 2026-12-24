@@ -117,20 +117,20 @@ def plot_section(bars):
                    f"{len(bars)} bars")
 
 
-def plot_pieces(bars):
-    """Draw the lines where the concrete is cut into small pieces."""
-    plt.figure("Concrete pieces", figsize=(5, 5.5))
+def plot_mesh(bars):
+    """Draw the mesh: the lines between the concrete elements."""
+    plt.figure("Mesh", figsize=(5, 5.5))
     picture = draw_concrete_and_bars(bars)
     width = input_data.WIDTH
     height = input_data.HEIGHT
-    for i in range(input_data.PIECES_X + 1):
-        x = -width / 2 + i * width / input_data.PIECES_X
+    for i in range(input_data.ELEMENTS_X + 1):
+        x = -width / 2 + i * width / input_data.ELEMENTS_X
         plt.plot([x, x], [-height / 2, height / 2], color=GREY, linewidth=0.4)
-    for j in range(input_data.PIECES_Y + 1):
-        y = -height / 2 + j * height / input_data.PIECES_Y
+    for j in range(input_data.ELEMENTS_Y + 1):
+        y = -height / 2 + j * height / input_data.ELEMENTS_Y
         plt.plot([-width / 2, width / 2], [y, y], color=GREY, linewidth=0.4)
-    finish_section(picture, f"Concrete cut into {input_data.PIECES_X} x "
-                   f"{input_data.PIECES_Y} pieces")
+    finish_section(picture, f"Mesh of {input_data.ELEMENTS_X} x "
+                   f"{input_data.ELEMENTS_Y} elements")
 
 
 # ------------------------- THE WINDOWS --------------------------
